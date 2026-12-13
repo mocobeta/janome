@@ -26,6 +26,7 @@ import re
 import pkgutil
 import zlib
 import base64
+import warnings
 from functools import lru_cache
 from typing import Optional
 from .fst import Matcher, create_minimum_transducer, compileFST
@@ -485,9 +486,19 @@ class UserDictionary(RAMDictionary):
         """
         Save compressed compiled dictionary data.
 
+        .. deprecated:: 0.5.3
+           Compiled user dictionaries will be removed in 0.6.0. Pass the source CSV
+           file to :class:`janome.tokenizer.Tokenizer` instead.
+
         :param to_dir: directory to save dictionary data
         :compressionlevel: (Optional) gzip compression level. default is 9
         """
+        warnings.warn(
+            "Saving compiled user dictionaries is deprecated and will be removed in Janome 0.6.0; "
+            "pass the source CSV file to Tokenizer instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
         if os.path.exists(to_dir) and not os.path.isdir(to_dir):
             raise Exception(f"Not a directory : {to_dir}")
         elif not os.path.exists(to_dir):
@@ -498,10 +509,20 @@ class UserDictionary(RAMDictionary):
 
 class CompiledUserDictionary(RAMDictionary):
     """
-    User dictionary class (compiled)
+    User dictionary class (compiled).
+
+    .. deprecated:: 0.5.3
+       Compiled user dictionaries will be removed in 0.6.0. Pass the source CSV
+       file to :class:`janome.tokenizer.Tokenizer` instead.
     """
 
     def __init__(self, dic_dir, connections):
+        warnings.warn(
+            "Compiled user dictionaries are deprecated and will be removed in Janome 0.6.0; "
+            "pass the source CSV file to Tokenizer instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
         fst_data, entries = CompiledUserDictionary.load_dict(dic_dir)
         super().__init__(entries, connections)
         self.matcher = Matcher([fst_data])
