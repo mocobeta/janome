@@ -22,7 +22,7 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           pr_number=$(gh pr list --repo "$REPOSITORY" --state open --head "$HEAD_BRANCH" --json number,author,headRefOid \
-            --jq ".[] | select(.author.login == \"dependabot[bot]\" and .headRefOid == \"$HEAD_SHA\") | .number")
+            --jq ".[] | select((.author.login == \"dependabot[bot]\" or .author.login == \"app/dependabot\") and .headRefOid == \"$HEAD_SHA\") | .number")
           if [ -n "$pr_number" ]; then
             gh pr merge "$pr_number" --repo "$REPOSITORY" --auto --squash
           fi
