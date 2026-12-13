@@ -5,8 +5,8 @@ Janome
 .. image:: https://github.com/mocobeta/janome/workflows/Checks/badge.svg
     :target: https://github.com/mocobeta/janome/actions?query=workflow%3AChecks
 
-.. image:: https://coveralls.io/repos/github/mocobeta/janome/badge.svg?branch=master
-    :target: https://coveralls.io/github/mocobeta/janome?branch=master
+.. image:: https://coveralls.io/repos/github/mocobeta/janome/badge.svg?branch=main
+    :target: https://coveralls.io/github/mocobeta/janome?branch=main
 
 .. image:: https://img.shields.io/pypi/dm/Janome.svg
     :target: https://pypistats.org/packages/janome
