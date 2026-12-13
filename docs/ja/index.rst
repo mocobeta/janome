@@ -534,7 +534,7 @@ A. `Gitter room <https://gitter.im/janome-python/ja>`_ でつぶやくか，Gith
 For Contributors
 ----------------
 
-See `https://github.com/mocobeta/janome/blob/master/CONTRIBUTING.md <https://github.com/mocobeta/janome/blob/master/CONTRIBUTING.md>`_
+See `https://github.com/mocobeta/janome/blob/main/CONTRIBUTING.md <https://github.com/mocobeta/janome/blob/main/CONTRIBUTING.md>`_
 
 作者について
 --------------
@@ -546,7 +546,7 @@ License
 
 Licensed under Apache License 2.0 and uses the MeCab-IPADIC dictionary/statistical model.
 
-See `LICENSE.txt <https://github.com/mocobeta/janome/blob/master/LICENSE.txt>`_ and `NOTICE.txt <https://github.com/mocobeta/janome/blob/master/NOTICE.txt>`_ for license details.
+See `LICENSE.txt <https://github.com/mocobeta/janome/blob/main/LICENSE.txt>`_ and `NOTICE.txt <https://github.com/mocobeta/janome/blob/main/NOTICE.txt>`_ for license details.
 
 
 Copyright
@@ -586,7 +586,7 @@ History
 * 2015.04.11 janome Version 0.1.4 released
 * 2015.04.08 janome Version 0.1.3 released
 
-詳細: `CHANGES <https://github.com/mocobeta/janome/blob/master/CHANGES.txt>`_
+詳細: `CHANGES <https://github.com/mocobeta/janome/blob/main/CHANGES.txt>`_
 
 .. image:: ../img/bronze-25C9.png
    :alt: Badge(FISHEYE)

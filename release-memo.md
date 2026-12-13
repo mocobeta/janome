@@ -10,7 +10,7 @@ Use the `pypi-release` skill to prepare the Janome 0.5.2 release for PyPI.
 
 2. Review and merge the pull request created by the `pypi-release` skill.
 
-3. Fetch the latest `origin/master` into the local repository.
+3. Fetch the latest `origin/main` into the local repository.
 
 4. Use the `janome-docs-update` skill in `.agents/skills/janome-docs-update/SKILL.md` to update the documentation for every release and open a draft pull request. For example:
 
@@ -29,7 +29,7 @@ flowchart TD
             A[Start pypi-release skill]
             F[Approve PyPI publication]
             J[Review and merge release pull request]
-            K[Fetch latest origin/master]
+            K[Fetch latest origin/main]
             L[Start janome-docs-update skill]
             N[Review, mark ready, and merge documentation pull request]
         end
