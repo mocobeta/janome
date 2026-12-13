@@ -1,3 +1,11 @@
+* 0.5.3 (2026.12.13)
+  - #169: Deprecate compiled user dictionaries and emit a FutureWarning when saving or loading them. (@mocobeta)
+  - #162: Prepare Janome 0.5.2 release. (@mocobeta)
+  - #163: Update documentation for Janome 0.5.2. (@mocobeta)
+  - #164: Bump astral-sh/setup-uv from 10.3.3 to 10.4.0. (@dependabot[bot])
+  - #165: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2. (@dependabot[bot])
+  - #167: Fix author matching in the Dependabot auto-merge workflow. (@mocobeta)
+
 * 0.5.2 (2026.11.10)
   - #153: Improve Lattice dotfile generation performance for Tokenizer.tokenize. (@dexhunter)
   - #146: Start 0.5.2 development version. (@mocobeta)
