@@ -180,6 +180,8 @@ user_simpledic.csv ::
 Pre-compiled user dictionary
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. warning:: Compiled user dictionaries are deprecated in Janome 0.5.3 and will be removed in 0.6.0. Use a source CSV file with ``Tokenizer`` instead. Do not load compiled dictionaries from untrusted sources; their entries use pickle.
+
 With large user dictionary, it can take much time to convert CSV file to the binary data structure. You can compile the user dictionary in advance and use that at runtime.
 
 For now, there is no tools for compiling user dictionary. Use `APIs <http://janome.mocobeta.dev/reference/janome.html#janome.dic.UserDictionary>`_ as below. ``progress_handler`` option is supported in v0.4.1 or above.
