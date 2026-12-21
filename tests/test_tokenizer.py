@@ -143,6 +143,18 @@ class TestTokenizer(unittest.TestCase):
         self._check_token(tokens[9], "モバキャス", "名詞,固有名詞,一般,*,*,*,モバキャス,*,*", NodeType.UNKNOWN)
         self._check_token(tokens[10], "」", "記号,括弧閉,*,*,*,*,」,」,」", NodeType.SYS_DICT)
 
+    def test_tokenize_unknown_length(self):
+        # KANJI is defined as "KANJI 0 0 2" in char.def, so an unknown KANJI word has at most 2 characters.
+        text = "鍮鋲鋳造"
+        tokens = list(Tokenizer().tokenize(text))
+        self.assertEqual(2, len(tokens))
+        self._check_token(tokens[0], "鍮鋲", "名詞,一般,*,*,*,*,鍮鋲,*,*", NodeType.UNKNOWN)
+        self._check_token(tokens[1], "鋳造", "名詞,サ変接続,*,*,*,*,鋳造,チュウゾウ,チューゾー", NodeType.SYS_DICT)
+
+        # grouped unknown words are limited by max_unknown_length.
+        tokens = list(Tokenizer(max_unknown_length=3).tokenize("1234567"))
+        self.assertEqual(["123", "456", "7"], [token.surface for token in tokens])
+
     def test_tokenize_unknown_no_baseform(self):
         text = "2009年10月16日"
         tokens = list(Tokenizer().tokenize(text, baseform_unk=False))
