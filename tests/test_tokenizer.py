@@ -12,7 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import copy
 import os
+import pickle
 import re
 import sys
 from collections import Counter
@@ -269,6 +271,25 @@ class TestTokenizer(unittest.TestCase):
         self._check_token(tokens[11], "便利", "名詞,形容動詞語幹,*,*,*,*,便利,ベンリ,ベンリ", NodeType.SYS_DICT)
         self._check_token(tokens[12], "です", "助動詞,*,*,*,特殊・デス,基本形,です,デス,デス", NodeType.SYS_DICT)
         self._check_token(tokens[13], "。", "記号,句点,*,*,*,*,。,。,。", NodeType.SYS_DICT)
+
+    def test_copy_and_pickle_token(self):
+        # 東京 is in the system dictionary, 鍮鋲 is an unknown word
+        for token in Tokenizer().tokenize("東京鍮鋲"):
+            token.reading = "ヨミ"
+            for name, clone in [
+                ("copy", copy.copy(token)),
+                ("deepcopy", copy.deepcopy(token)),
+                ("pickle", pickle.loads(pickle.dumps(token))),
+            ]:
+                with self.subTest(surface=token.surface, method=name):
+                    self.assertEqual(str(token), str(clone))
+                    self.assertEqual(token.node_type, clone.node_type)
+
+    def test_token_unknown_attribute(self):
+        token = next(iter(Tokenizer().tokenize("東京")))
+        self.assertFalse(hasattr(token, "no_such_attribute"))
+        with self.assertRaises(AttributeError):
+            token.no_such_attribute
 
     def test_tokenize_large_text(self):
         with open("tests/text_lemon.txt", encoding="utf-8") as f:
