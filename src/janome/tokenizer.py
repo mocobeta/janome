@@ -277,7 +277,7 @@ class Tokenizer(object):
                     assert length >= 0
                     # buffer for unknown word
                     buf = text[pos]
-                    for p in range(pos + 1, min(chunk_size, pos + length + 1)):
+                    for p in range(pos + 1, min(chunk_size, pos + length)):
                         _cates = self.sys_dic.get_char_categories(text[p])
                         if cate in _cates or any(cate in _compat_cates for _compat_cates in _cates.values()):
                             buf += text[p]
