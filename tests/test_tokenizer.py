@@ -151,6 +151,20 @@ class TestTokenizer(unittest.TestCase):
         self._check_token(tokens[0], "鍮鋲", "名詞,一般,*,*,*,*,鍮鋲,*,*", NodeType.UNKNOWN)
         self._check_token(tokens[1], "鋳造", "名詞,サ変接続,*,*,*,*,鋳造,チュウゾウ,チューゾー", NodeType.SYS_DICT)
 
+        tokenizer = Tokenizer()
+        cases = [
+            ("鍼灸院に通う", ["鍼灸", "院", "に", "通う"]),
+            ("拉麺専門店に並ぶ", ["拉麺", "専門", "店", "に", "並ぶ"]),
+            ("頸椎損傷で入院した", ["頸椎", "損傷", "で", "入院", "し", "た"]),
+            ("攪拌機を使う", ["攪拌", "機", "を", "使う"]),
+        ]
+        for text, expected_surfaces in cases:
+            with self.subTest(text=text):
+                tokens = list(tokenizer.tokenize(text))
+                self.assertEqual(expected_surfaces, [token.surface for token in tokens])
+                self.assertEqual(NodeType.UNKNOWN, tokens[0].node_type)
+                self.assertEqual(NodeType.SYS_DICT, tokens[1].node_type)
+
         # grouped unknown words are limited by max_unknown_length.
         tokens = list(Tokenizer(max_unknown_length=3).tokenize("1234567"))
         self.assertEqual(["123", "456", "7"], [token.surface for token in tokens])
