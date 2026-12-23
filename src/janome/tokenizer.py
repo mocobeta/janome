@@ -245,6 +245,7 @@ class Tokenizer(object):
         pos = 0
         while not self.__should_split(text, pos):
             encoded_partial_text = text[pos : pos + min(50, chunk_size - pos)].encode("utf-8")
+            matched = False
             # user dictionary
             if self.user_dic:
                 entries = self.user_dic.lookup(encoded_partial_text)
@@ -256,7 +257,7 @@ class Tokenizer(object):
             entries = self.sys_dic.lookup(encoded_partial_text, self.matcher)
             for e in entries:
                 lattice.add(SurfaceNode(e, NodeType.SYS_DICT))
-            matched = len(entries) > 0
+            matched = matched or len(entries) > 0
 
             # unknown
             cates = self.sys_dic.get_char_categories(text[pos])
