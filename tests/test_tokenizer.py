@@ -251,8 +251,26 @@ class TestTokenizer(unittest.TestCase):
 
     def test_tokenize_large_text2(self):
         with open("tests/text_large.txt", encoding="utf-8") as f:
-            text = f.read()
-            Tokenizer().tokenize(text)
+            text = f.read().strip()
+        # Leave just the first character of その他 in the first buffer (issue #36).
+        prefix = "あ" * (Tokenizer.MAX_CHUNK_SIZE - 1 - text.index("その他"))
+        text = prefix + text
+        tokenizer = Tokenizer()
+        surfaces = [token.surface for token in tokenizer.tokenize(text)]
+        self.assertEqual("".join(surfaces), text)
+        self.assertEqual(surfaces[-1], "その他")
+        self.assertEqual(list(tokenizer.tokenize(text, wakati=True)), surfaces)
+
+    def test_repeated_chunk_boundaries(self):
+        text = "その他" * Tokenizer.MAX_CHUNK_SIZE
+        surfaces = list(Tokenizer().tokenize(text, wakati=True))
+        self.assertEqual(surfaces, ["その他"] * Tokenizer.MAX_CHUNK_SIZE)
+
+    def test_unknown_word_fills_buffer(self):
+        text = "x" * (Tokenizer.MAX_CHUNK_SIZE + 1)
+        surfaces = list(Tokenizer().tokenize(text, wakati=True))
+        self.assertEqual("".join(surfaces), text)
+        self.assertEqual(len(surfaces[0]), Tokenizer.MAX_CHUNK_SIZE)
 
     def test_tokenize_large_text3(self):
         with open("tests/text_large_nonjp.txt", encoding="utf-8") as f:
