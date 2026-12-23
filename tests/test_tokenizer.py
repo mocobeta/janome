@@ -15,6 +15,7 @@
 import os
 import re
 import sys
+import tempfile
 from collections import Counter
 from io import open
 import unittest
@@ -269,6 +270,23 @@ class TestTokenizer(unittest.TestCase):
         self._check_token(tokens[11], "便利", "名詞,形容動詞語幹,*,*,*,*,便利,ベンリ,ベンリ", NodeType.SYS_DICT)
         self._check_token(tokens[12], "です", "助動詞,*,*,*,特殊・デス,基本形,です,デス,デス", NodeType.SYS_DICT)
         self._check_token(tokens[13], "。", "記号,句点,*,*,*,*,。,。,。", NodeType.SYS_DICT)
+
+    def test_tokenize_userdic_suppresses_unknown(self):
+        # KANJI is defined as "KANJI 0 0 2" in char.def, so unknown words must not be generated where a dictionary
+        # word is found, whichever dictionary it comes from. 侏羅 is not in the built-in dictionary.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            udic_file = os.path.join(tmpdir, "userdic.csv")
+            with open(udic_file, "w", encoding="utf-8") as f:
+                f.write("侏羅,1288,1288,15000,名詞,固有名詞,一般,*,*,*,侏羅,ジュラ,ジュラ\n")
+            tokenizer = Tokenizer(udic_file)
+        tokens = list(tokenizer.tokenize("侏羅"))
+        self.assertEqual(1, len(tokens))
+        self._check_token(tokens[0], "侏羅", "名詞,固有名詞,一般,*,*,*,侏羅,ジュラ,ジュラ", NodeType.USER_DICT)
+
+        # KATAKANA is defined as "KATAKANA 1 1 2", so unknown words are still generated.
+        tokens = list(tokenizer.tokenize("モバキャス"))
+        self.assertEqual(["モバキャス"], [token.surface for token in tokens])
+        self.assertEqual(NodeType.UNKNOWN, tokens[0].node_type)
 
     def test_tokenize_large_text(self):
         with open("tests/text_lemon.txt", encoding="utf-8") as f:
