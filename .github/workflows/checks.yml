@@ -7,6 +7,7 @@ on:
     paths-ignore:
     - 'docs/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
     - 'docs/**'
 
@@ -16,28 +17,38 @@ permissions:
 jobs:
   test:
 
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
+        os: [ubuntu-latest]
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15', '3.16-dev']
+        include:
+          - os: macos-latest
+            python-version: '3.15'
+          - os: windows-latest
+            python-version: '3.15'
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
     - name: Set up Python ${{ matrix.python-version }}
+      id: setup-python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ matrix.python-version }}
     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
     - name: Test
+      env:
+        UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
       run: |
         uv sync --group dev
         uv run pytest tests/
 
   check:
 
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

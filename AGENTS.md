@@ -19,7 +19,7 @@ uv run ruff format --check src/ tests/
 uv run ty check src/
 ```
 
-The GitHub Actions workflow runs the test suite on Python 3.11 through 3.15 and on Ubuntu, macOS, and Windows.
+The GitHub Actions test matrix runs Python 3.11 through 3.15 and `3.16-dev` on Ubuntu, and Python 3.15 on macOS and Windows.
 
 ## Documentation
 
