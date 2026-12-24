@@ -17,6 +17,7 @@ import os
 import pickle
 import re
 import sys
+import tempfile
 from collections import Counter
 from io import open
 import unittest
@@ -290,6 +291,23 @@ class TestTokenizer(unittest.TestCase):
         self.assertFalse(hasattr(token, "no_such_attribute"))
         with self.assertRaises(AttributeError):
             token.no_such_attribute
+    
+    def test_tokenize_userdic_suppresses_unknown(self):
+        # KANJI is defined as "KANJI 0 0 2" in char.def, so unknown words must not be generated where a dictionary
+        # word is found, whichever dictionary it comes from. 侏羅 is not in the built-in dictionary.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            udic_file = os.path.join(tmpdir, "userdic.csv")
+            with open(udic_file, "w", encoding="utf-8") as f:
+                f.write("侏羅,1288,1288,15000,名詞,固有名詞,一般,*,*,*,侏羅,ジュラ,ジュラ\n")
+            tokenizer = Tokenizer(udic_file)
+        tokens = list(tokenizer.tokenize("侏羅"))
+        self.assertEqual(1, len(tokens))
+        self._check_token(tokens[0], "侏羅", "名詞,固有名詞,一般,*,*,*,侏羅,ジュラ,ジュラ", NodeType.USER_DICT)
+
+        # KATAKANA is defined as "KATAKANA 1 1 2", so unknown words are still generated.
+        tokens = list(tokenizer.tokenize("モバキャス"))
+        self.assertEqual(["モバキャス"], [token.surface for token in tokens])
+        self.assertEqual(NodeType.UNKNOWN, tokens[0].node_type)
 
     def test_tokenize_large_text(self):
         with open("tests/text_lemon.txt", encoding="utf-8") as f:
@@ -298,8 +316,26 @@ class TestTokenizer(unittest.TestCase):
 
     def test_tokenize_large_text2(self):
         with open("tests/text_large.txt", encoding="utf-8") as f:
-            text = f.read()
-            Tokenizer().tokenize(text)
+            text = f.read().strip()
+        # Leave just the first character of その他 in the first buffer (issue #36).
+        prefix = "あ" * (Tokenizer.MAX_CHUNK_SIZE - 1 - text.index("その他"))
+        text = prefix + text
+        tokenizer = Tokenizer()
+        surfaces = [token.surface for token in tokenizer.tokenize(text)]
+        self.assertEqual("".join(surfaces), text)
+        self.assertEqual(surfaces[-1], "その他")
+        self.assertEqual(list(tokenizer.tokenize(text, wakati=True)), surfaces)
+
+    def test_repeated_chunk_boundaries(self):
+        text = "その他" * Tokenizer.MAX_CHUNK_SIZE
+        surfaces = list(Tokenizer().tokenize(text, wakati=True))
+        self.assertEqual(surfaces, ["その他"] * Tokenizer.MAX_CHUNK_SIZE)
+
+    def test_unknown_word_fills_buffer(self):
+        text = "x" * (Tokenizer.MAX_CHUNK_SIZE + 1)
+        surfaces = list(Tokenizer().tokenize(text, wakati=True))
+        self.assertEqual("".join(surfaces), text)
+        self.assertEqual(len(surfaces[0]), Tokenizer.MAX_CHUNK_SIZE)
 
     def test_tokenize_large_text3(self):
         with open("tests/text_large_nonjp.txt", encoding="utf-8") as f:

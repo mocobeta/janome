@@ -156,6 +156,7 @@ class Tokenizer(object):
 
     MAX_CHUNK_SIZE = 1024
     CHUNK_SIZE = 500
+    _LOOKUP_SIZE = 50
 
     def __init__(
         self,
@@ -210,6 +211,9 @@ class Tokenizer(object):
         """
         Tokenize the input text.
 
+        When a long passage has no natural break, the next chunk reconsiders
+        trailing tokens so a dictionary match can cross the buffer boundary.
+
         :param text: unicode string to be tokenized
         :param wakati: (Optinal) if given True returns surface forms only. default is False.
         :param baseform_unk: (Optional) if given True sets base_form attribute for unknown tokens. default is True.
@@ -244,7 +248,8 @@ class Tokenizer(object):
         lattice = Lattice(chunk_size, self.sys_dic)
         pos = 0
         while not self.__should_split(text, pos):
-            encoded_partial_text = text[pos : pos + min(50, chunk_size - pos)].encode("utf-8")
+            encoded_partial_text = text[pos : pos + min(self._LOOKUP_SIZE, chunk_size - pos)].encode("utf-8")
+            matched = False
             # user dictionary
             if self.user_dic:
                 entries = self.user_dic.lookup(encoded_partial_text)
@@ -256,7 +261,7 @@ class Tokenizer(object):
             entries = self.sys_dic.lookup(encoded_partial_text, self.matcher)
             for e in entries:
                 lattice.add(SurfaceNode(e, NodeType.SYS_DICT))
-            matched = len(entries) > 0
+            matched = matched or len(entries) > 0
 
             # unknown
             cates = self.sys_dic.get_char_categories(text[pos])
@@ -292,11 +297,17 @@ class Tokenizer(object):
         min_cost_path = lattice.backward()
         assert isinstance(min_cost_path[0], BOS)
         assert isinstance(min_cost_path[-1], EOS)
+        nodes = min_cost_path[1:-1]
+        if pos == self.MAX_CHUNK_SIZE and pos < len(text) and not self.__splittable(text[:pos]):
+            # Revisit the last lookup window with more context. Always emit at
+            # least one token, even when one unknown word fills the buffer.
+            while len(nodes) > 1 and pos > chunk_size - self._LOOKUP_SIZE:
+                pos -= len(nodes.pop().surface)
         if wakati:
-            tokens = [node.surface for node in min_cost_path[1:-1]]
+            tokens = [node.surface for node in nodes]
         else:
             tokens = []
-            for node in min_cost_path[1:-1]:
+            for node in nodes:
                 if type(node) is SurfaceNode and node.node_type is NodeType.SYS_DICT:
                     tokens.append(Token(node, self.sys_dic.lookup_extra(node.num)))
                 elif self.user_dic is not None and type(node) is SurfaceNode and node.node_type is NodeType.USER_DICT:
