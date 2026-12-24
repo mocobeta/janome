@@ -168,6 +168,26 @@ class TestUserDictionary(unittest.TestCase):
         compiled_user_dic = CompiledUserDictionary(dic_dir, connections=connections)
         self.assertEqual(1, len(compiled_user_dic.lookup("とうきょうスカイツリー駅".encode("utf8"))))
 
+    def test_user_dictionary_blank_lines(self):
+        # blank lines, e.g. at the end of the file, are not entries
+        progress_indicator = SimpleProgressIndicator(update_frequency=1.0)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            udic_file = os.path.join(tmp_dir, "user_simpledic.csv")
+            with open(udic_file, "w", encoding="utf8") as f:
+                f.write("東京スカイツリー,カスタム名詞,トウキョウスカイツリー\n\n")
+                f.write("東武スカイツリーライン,カスタム名詞,トウブスカイツリーライン\n\n")
+            with self.assertLogs(logger=p_logger) as cm:
+                user_dic = UserDictionary(
+                    user_dict=udic_file,
+                    enc="utf8",
+                    type="simpledic",
+                    connections=connections,
+                    progress_handler=progress_indicator,
+                )
+        self.assertEqual(2, len(user_dic.entries))
+        self.assertEqual(1, len(user_dic.lookup("東武スカイツリーライン".encode("utf8"))))
+        self.assertIn("2/2", cm.output[1])
+
     def test_simplified_user_dictionary_with_progress(self):
         # create simplified user dictionary from csv with progress indicator
         progress_indicator = SimpleProgressIndicator(update_frequency=1.0)
