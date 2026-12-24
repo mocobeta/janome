@@ -291,7 +291,7 @@ class TestTokenizer(unittest.TestCase):
         self.assertFalse(hasattr(token, "no_such_attribute"))
         with self.assertRaises(AttributeError):
             token.no_such_attribute
-    
+
     def test_tokenize_userdic_suppresses_unknown(self):
         # KANJI is defined as "KANJI 0 0 2" in char.def, so unknown words must not be generated where a dictionary
         # word is found, whichever dictionary it comes from. 侏羅 is not in the built-in dictionary.
