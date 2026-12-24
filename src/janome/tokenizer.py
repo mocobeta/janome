@@ -136,7 +136,7 @@ class Token(object):
         elif name == "node_type":
             return self.node.node_type
         else:
-            None
+            raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
 
     def __setattr__(self, name: str, value: Any) -> None:
         # see https://stackoverflow.com/questions/61213745/typechecking-dynamically-added-attributes
