@@ -444,11 +444,15 @@ class UserDictionary(RAMDictionary):
         # init progress for reading CSV
         if progress_handler:
             with open(user_dict, encoding=enc) as f:
-                progress_handler.on_start(total=sum(1 for line in f), desc="Reading user dictionary from CSV")
+                progress_handler.on_start(
+                    total=sum(1 for line in f if line.strip()), desc="Reading user dictionary from CSV"
+                )
 
         with io.open(user_dict, encoding=enc) as f:
             for line in f:
                 line = line.rstrip()
+                if not line:
+                    continue
                 # entry should be a tuple:
                 # (surface, left_id, right_id, cost, part_of_speech, infl_type, infl_form, base_form, reading, phonetic)
                 entry = line_to_entry(line)
