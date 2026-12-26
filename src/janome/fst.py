@@ -340,13 +340,13 @@ class Matcher(object):
             self.max_cached_word_len = max_cached_word_len
             self.lock = threading.Lock()
 
-    def run(self, word, common_prefix_match=True):
+    def run(self, word):
         output = set()
         for i in range(self.dict_len):
-            output |= self._run(word, i, common_prefix_match)
+            output |= self._run(word, i)
         return bool(output), output  # accept if output is not empty
 
-    def _run(self, word, data_num, common_prefix_match):
+    def _run(self, word, data_num):
         outputs = set()
         buf = b""
         i = pos = 0
@@ -375,9 +375,8 @@ class Matcher(object):
             # arc[4]: target
             # arc[5]: incr
             if arc[0] & FLAG_FINAL_ARC:
-                if common_prefix_match or i >= word_len:
-                    for out in arc[3]:
-                        outputs.add(buf + out)
+                for out in arc[3]:
+                    outputs.add(buf + out)
                 if arc[0] & FLAG_LAST_ARC or i > word_len:
                     break
                 pos += arc[5]

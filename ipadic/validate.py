@@ -123,7 +123,7 @@ if __name__ == '__main__':
                 line = line.rstrip()
                 surface = line.split(',')[0]
                 logger.debug(u"check word id & entry for %s" % (surface))
-                (matched, outputs) = SYS_DIC.matcher.run(surface.encode('utf8'), common_prefix_match=True)
+                (matched, outputs) = SYS_DIC.matcher.run(surface.encode('utf8'))
                 if not matched:
                     logger.debug('No match for %s' % (surface))
                     nomatch_count += 1
