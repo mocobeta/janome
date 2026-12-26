@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from abc import ABC, abstractmethod
+import codecs
 import csv
 import os
 import io
@@ -441,6 +442,9 @@ class UserDictionary(RAMDictionary):
         entries = {}
 
         line_to_entry = getattr(cls, "line_to_entry_" + dict_type)
+        # A BOM, e.g. in a CSV saved by Excel, would become part of the first surface form.
+        if codecs.lookup(enc).name == "utf-8":
+            enc = "utf-8-sig"
         # init progress for reading CSV
         if progress_handler:
             with open(user_dict, encoding=enc) as f:
