@@ -91,21 +91,7 @@ class TestFST(unittest.TestCase):
         m = Matcher(data)
         # matches 'す', 'すも', 'すもも'
         expected_outputs = set([pack("I", 1), pack("I", 2), pack("I", 3)])
-        self.assertEqual((True, expected_outputs), m.run("すもも".encode("utf8"), True))
-
-    def test_perfect_match(self):
-        inputs = [
-            ("す".encode("utf8"), pack("I", 1)),
-            ("すも".encode("utf8"), pack("I", 2)),
-            ("すもも".encode("utf8"), pack("I", 3)),
-        ]
-        processed, dictionary = fst.create_minimum_transducer(inputs)
-        data = [fst.compileFST(dictionary)]
-
-        m = Matcher(data)
-        # matches 'すもも'
-        expected_outputs = set([pack("I", 3)])
-        self.assertEqual((True, expected_outputs), m.run("すもも".encode("utf8"), False))
+        self.assertEqual((True, expected_outputs), m.run("すもも".encode("utf8")))
 
     def test_matcher_cache(self):
         inputs = [
@@ -118,14 +104,14 @@ class TestFST(unittest.TestCase):
 
         m = Matcher(data)
         # matches 'す', 'すも', 'すもも'
-        self.assertEqual((True, set([pack("I", 1), pack("I", 2), pack("I", 3)])), m.run("すもも".encode("utf8"), True))
-        self.assertEqual((True, set([pack("I", 1), pack("I", 2)])), m.run("すもうとり".encode("utf8"), True))
-        self.assertEqual((True, set([pack("I", 1), pack("I", 2), pack("I", 3)])), m.run("すもも".encode("utf8"), True))
+        self.assertEqual((True, set([pack("I", 1), pack("I", 2), pack("I", 3)])), m.run("すもも".encode("utf8")))
+        self.assertEqual((True, set([pack("I", 1), pack("I", 2)])), m.run("すもうとり".encode("utf8")))
+        self.assertEqual((True, set([pack("I", 1), pack("I", 2), pack("I", 3)])), m.run("すもも".encode("utf8")))
         self.assertEqual(
             (True, set([pack("I", 1), pack("I", 2), pack("I", 3)])),
-            m.run("すもももももももものうち".encode("utf8"), True),
+            m.run("すもももももももものうち".encode("utf8")),
         )
-        self.assertEqual((True, set([pack("I", 1)])), m.run("す".encode("utf8"), True))
+        self.assertEqual((True, set([pack("I", 1)])), m.run("す".encode("utf8")))
 
 
 if __name__ == "__main__":
