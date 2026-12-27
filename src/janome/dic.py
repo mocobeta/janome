@@ -443,7 +443,7 @@ class UserDictionary(RAMDictionary):
 
         line_to_entry = getattr(cls, "line_to_entry_" + dict_type)
         # A BOM, e.g. in a CSV saved by Excel, would become part of the first surface form.
-        if codecs.lookup(enc).name == "utf-8":
+        if enc not in (None, "locale") and codecs.lookup(enc).name == "utf-8":
             enc = "utf-8-sig"
         # init progress for reading CSV
         if progress_handler:

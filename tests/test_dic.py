@@ -199,6 +199,16 @@ class TestUserDictionary(unittest.TestCase):
                 self.assertEqual(1, len(user_dic.lookup("東京スカイツリー".encode("utf8"))))
                 self.assertEqual(1, len(user_dic.lookup("東武スカイツリーライン".encode("utf8"))))
 
+    def test_user_dictionary_with_default_and_locale_encodings(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            udic_file = os.path.join(tmp_dir, "user_simpledic.csv")
+            for enc in (None, "locale"):
+                with self.subTest(enc=enc):
+                    with open(udic_file, "w", encoding=enc) as f:
+                        f.write("Janome,noun,Janome\n")
+                    user_dic = UserDictionary(udic_file, enc, "simpledic", connections)
+                    self.assertEqual(1, len(user_dic.lookup(b"Janome")))
+
     def test_simplified_user_dictionary_with_progress(self):
         # create simplified user dictionary from csv with progress indicator
         progress_indicator = SimpleProgressIndicator(update_frequency=1.0)
