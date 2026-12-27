@@ -203,6 +203,15 @@ class TestTokenizer(unittest.TestCase):
         self._check_token(tokens[9], "モバキャス", "名詞,固有名詞,一般,*,*,*,*,*,*", NodeType.UNKNOWN)
         self._check_token(tokens[10], "」", "記号,括弧閉,*,*,*,*,」,」,」", NodeType.SYS_DICT)
 
+    def test_tokenizer_rejects_user_dictionary_directories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ("userdic", "userdic.csv"):
+                with self.subTest(name=name):
+                    udic = os.path.join(directory, name)
+                    os.mkdir(udic)
+                    with self.assertRaisesRegex(ValueError, "source user dictionary CSV"):
+                        Tokenizer(udic)
+
     def test_tokenize_with_userdic(self):
         text = "東京スカイツリーへのお越しは、東武スカイツリーライン「とうきょうスカイツリー駅」が便利です。"
         udic_file = os.path.join(parent_dir, "tests/user_ipadic.csv")

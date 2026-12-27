@@ -17,8 +17,6 @@ import codecs
 import csv
 import os
 import io
-import pickle
-import gzip
 from struct import pack, unpack
 import traceback
 import logging
@@ -27,7 +25,6 @@ import re
 import pkgutil
 import zlib
 import base64
-import warnings
 from functools import lru_cache
 from typing import Optional
 from .fst import Matcher, create_minimum_transducer, compileFST
@@ -47,9 +44,6 @@ MODULE_ENTRIES_BUCKETS = "entries_buckets.py"
 MODULE_CONNECTIONS = "connections%d.py"
 MODULE_CHARDEFS = "chardef.py"
 MODULE_UNKNOWNS = "unknowns.py"
-
-FILE_USER_FST_DATA = "user_fst.data"
-FILE_USER_ENTRIES_DATA = "user_entries.data"
 
 
 def save_fstdata(data, dir, part=0):
@@ -91,22 +85,6 @@ def save_chardefs(chardefs, dir="."):
 
 def save_unknowns(unknowns, dir="."):
     _save_as_module(os.path.join(dir, MODULE_UNKNOWNS), unknowns)
-
-
-def _save(file, data, compresslevel):
-    if not data:
-        return
-    with gzip.open(file, "wb", compresslevel) as f:
-        f.write(data)
-        f.flush()
-
-
-def _load(file):
-    if not os.path.exists(file):
-        return None
-    with gzip.open(file, "rb") as f:
-        data = f.read()
-        return data
 
 
 def _load_package_data(package, resource) -> Optional[bytes]:
@@ -391,7 +369,6 @@ class UserDictionary(RAMDictionary):
         """
         fst_data, entries = UserDictionary.build_dic(user_dict, enc, type, progress_handler)
         super().__init__(entries, connections)
-        self.compiledFST = [fst_data]
         self.matcher = Matcher([fst_data])
 
     def lookup(self, s, matcher=None):
@@ -489,62 +466,6 @@ class UserDictionary(RAMDictionary):
 
         compiledFST = compileFST(fst)
         return compiledFST, entries
-
-    def save(self, to_dir, compressionlevel=9):
-        """
-        Save compressed compiled dictionary data.
-
-        .. deprecated:: 0.5.3
-           Compiled user dictionaries will be removed in 0.6.0. Pass the source CSV
-           file to :class:`janome.tokenizer.Tokenizer` instead.
-
-        :param to_dir: directory to save dictionary data
-        :compressionlevel: (Optional) gzip compression level. default is 9
-        """
-        warnings.warn(
-            "Saving compiled user dictionaries is deprecated and will be removed in Janome 0.6.0; "
-            "pass the source CSV file to Tokenizer instead.",
-            FutureWarning,
-            stacklevel=2,
-        )
-        if os.path.exists(to_dir) and not os.path.isdir(to_dir):
-            raise Exception(f"Not a directory : {to_dir}")
-        elif not os.path.exists(to_dir):
-            os.makedirs(to_dir, mode=int("0755", 8))
-        _save(os.path.join(to_dir, FILE_USER_FST_DATA), self.compiledFST[0], compressionlevel)
-        _save(os.path.join(to_dir, FILE_USER_ENTRIES_DATA), pickle.dumps(self.entries), compressionlevel)
-
-
-class CompiledUserDictionary(RAMDictionary):
-    """
-    User dictionary class (compiled).
-
-    .. deprecated:: 0.5.3
-       Compiled user dictionaries will be removed in 0.6.0. Pass the source CSV
-       file to :class:`janome.tokenizer.Tokenizer` instead.
-    """
-
-    def __init__(self, dic_dir, connections):
-        warnings.warn(
-            "Compiled user dictionaries are deprecated and will be removed in Janome 0.6.0; "
-            "pass the source CSV file to Tokenizer instead.",
-            FutureWarning,
-            stacklevel=2,
-        )
-        fst_data, entries = CompiledUserDictionary.load_dict(dic_dir)
-        super().__init__(entries, connections)
-        self.matcher = Matcher([fst_data])
-
-    def lookup(self, s, matcher=None):
-        return super().lookup(s, matcher or self.matcher)
-
-    @classmethod
-    def load_dict(cls, dic_dir):
-        if not os.path.exists(dic_dir) or not os.path.isdir(dic_dir):
-            raise Exception(f"No such directory : {dic_dir}")
-        data = _load(os.path.join(dic_dir, FILE_USER_FST_DATA))
-        entries = pickle.loads(_load(os.path.join(dic_dir, FILE_USER_ENTRIES_DATA)))
-        return data, entries
 
 
 class LoadingDictionaryError(Exception):
