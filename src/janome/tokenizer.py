@@ -93,7 +93,7 @@ import sys
 import os
 from typing import Iterator, Union, Tuple, Optional, Any
 from .lattice import Lattice, Node, SurfaceNode, BOS, EOS, NodeType
-from .dic import UserDictionary, CompiledUserDictionary
+from .dic import UserDictionary
 from .system_dic import SystemDictionary, MMapSystemDictionary
 from .fst import Matcher
 
@@ -172,7 +172,7 @@ class Tokenizer(object):
         """
         Initialize Tokenizer object with optional arguments.
 
-        :param udic: (Optional) user dictionary file (CSV format) or directory path to compiled dictionary data
+        :param udic: (Optional) path to the source user dictionary file (CSV format)
         :param udic_enc: (Optional) character encoding for user dictionary. default is 'utf-8'
         :param udic_type: (Optional) user dictionray type. supported types are 'ipadic' and 'simpledic'.
                           default is 'ipadic'
@@ -182,25 +182,23 @@ class Tokenizer(object):
                      Set this option to False on any environments that do not support mmap.
                      Default is True on 64bit architecture; otherwise False.
 
+        :raises ValueError: if udic points to a directory
+
         .. seealso:: https://janome.mocobeta.dev/en/#how-to-use-with-user-defined-dictionary
         """
         self.sys_dic: Union[SystemDictionary, MMapSystemDictionary]
-        self.user_dic: Optional[Union[UserDictionary, CompiledUserDictionary]]
+        if udic and os.path.isdir(udic):
+            raise ValueError("Pass the source user dictionary CSV file to Tokenizer instead of a directory.")
+
+        self.user_dic: Optional[UserDictionary]
         self.wakati = wakati
         self.matcher = Matcher(all_fstdata())
         if mmap:
             self.sys_dic = MMapSystemDictionary.instance()
         else:
             self.sys_dic = SystemDictionary.instance()
-        if udic:
-            if udic.endswith(".csv"):
-                # build user dictionary from CSV
-                self.user_dic = UserDictionary(udic, udic_enc, udic_type, connections)
-            elif os.path.isdir(udic):
-                # load compiled user dictionary
-                self.user_dic = CompiledUserDictionary(udic, connections)
-            else:
-                self.user_dic = None
+        if udic and udic.endswith(".csv"):
+            self.user_dic = UserDictionary(udic, udic_enc, udic_type, connections)
         else:
             self.user_dic = None
         self.max_unknown_length = max_unknown_length

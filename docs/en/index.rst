@@ -180,7 +180,9 @@ user_simpledic.csv ::
 Pre-compiled user dictionary
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. warning:: Compiled user dictionaries are deprecated in Janome 0.5.3 and will be removed in 0.6.0. Use a source CSV file with ``Tokenizer`` instead. Do not load compiled dictionaries from untrusted sources; their entries use pickle.
+.. note:: Janome 0.6.0 removed support for pre-compiled user dictionaries. The instructions below apply to earlier versions. In Janome 0.6.0 and later, pass the original CSV file to ``Tokenizer``. For simplified CSV files, specify ``udic_type="simpledic"``. See `Issue #168 <https://github.com/mocobeta/janome/issues/168>`_ for the removal discussion.
+
+.. warning:: In versions that support pre-compiled user dictionaries, load them only from trusted sources because their entries use pickle.
 
 With large user dictionary, it can take much time to convert CSV file to the binary data structure. You can compile the user dictionary in advance and use that at runtime.
 

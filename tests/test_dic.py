@@ -19,8 +19,7 @@ import sys
 import tempfile
 import unittest
 from janome.sysdic import connections
-from janome.dic import UserDictionary, CompiledUserDictionary, FILE_USER_FST_DATA, FILE_USER_ENTRIES_DATA
-from janome.fst import Matcher
+from janome.dic import UserDictionary
 from janome.progress import SimpleProgressIndicator, logger as p_logger
 
 # TODO: better way to find package...
@@ -100,16 +99,6 @@ class TestUserDictionary(unittest.TestCase):
         )
         self.assertEqual(1, len(user_dic.lookup("東京スカイツリー".encode("utf8"))))
 
-        # save compiled dictionary
-        dic_dir = os.path.join(parent_dir, "tests/userdic")
-        user_dic.save(to_dir=os.path.join(parent_dir, "tests/userdic"))
-        self.assertTrue(os.path.exists(os.path.join(dic_dir, FILE_USER_FST_DATA)))
-        self.assertTrue(os.path.exists(os.path.join(dic_dir, FILE_USER_ENTRIES_DATA)))
-
-        # load compiled dictionary
-        compiled_user_dic = CompiledUserDictionary(dic_dir, connections=connections)
-        self.assertEqual(1, len(compiled_user_dic.lookup("とうきょうスカイツリー駅".encode("utf8"))))
-
     def test_user_dictionary_with_progress(self):
         # create user dictionary from csv with progress indicator
         progress_indicator = SimpleProgressIndicator(update_frequency=1.0)
@@ -157,16 +146,6 @@ class TestUserDictionary(unittest.TestCase):
             connections=connections,
         )
         self.assertEqual(1, len(user_dic.lookup("東京スカイツリー".encode("utf8"))))
-
-        # save compiled dictionary
-        dic_dir = os.path.join(parent_dir, "tests/userdic_simple")
-        user_dic.save(to_dir=os.path.join(parent_dir, "tests/userdic_simple"))
-        self.assertTrue(os.path.exists(os.path.join(dic_dir, FILE_USER_FST_DATA)))
-        self.assertTrue(os.path.exists(os.path.join(dic_dir, FILE_USER_ENTRIES_DATA)))
-
-        # load compiled dictionary
-        compiled_user_dic = CompiledUserDictionary(dic_dir, connections=connections)
-        self.assertEqual(1, len(compiled_user_dic.lookup("とうきょうスカイツリー駅".encode("utf8"))))
 
     def test_user_dictionary_blank_lines(self):
         # blank lines, e.g. at the end of the file, are not entries
