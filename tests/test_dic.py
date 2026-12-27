@@ -188,6 +188,27 @@ class TestUserDictionary(unittest.TestCase):
         self.assertEqual(1, len(user_dic.lookup("東武スカイツリーライン".encode("utf8"))))
         self.assertIn("2/2", cm.output[1])
 
+    def test_user_dictionary_with_bom(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            udic_file = os.path.join(tmp_dir, "user_simpledic.csv")
+            with open(udic_file, "w", encoding="utf-8-sig") as f:
+                f.write("東京スカイツリー,カスタム名詞,トウキョウスカイツリー\n")
+                f.write("東武スカイツリーライン,カスタム名詞,トウブスカイツリーライン\n")
+            for enc in ("utf8", "UTF-8", "utf-8-sig"):
+                user_dic = UserDictionary(user_dict=udic_file, enc=enc, type="simpledic", connections=connections)
+                self.assertEqual(1, len(user_dic.lookup("東京スカイツリー".encode("utf8"))))
+                self.assertEqual(1, len(user_dic.lookup("東武スカイツリーライン".encode("utf8"))))
+
+    def test_user_dictionary_with_default_and_locale_encodings(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            udic_file = os.path.join(tmp_dir, "user_simpledic.csv")
+            for enc in (None, "locale"):
+                with self.subTest(enc=enc):
+                    with open(udic_file, "w", encoding=enc) as f:
+                        f.write("Janome,noun,Janome\n")
+                    user_dic = UserDictionary(udic_file, enc, "simpledic", connections)
+                    self.assertEqual(1, len(user_dic.lookup(b"Janome")))
+
     def test_simplified_user_dictionary_with_progress(self):
         # create simplified user dictionary from csv with progress indicator
         progress_indicator = SimpleProgressIndicator(update_frequency=1.0)
