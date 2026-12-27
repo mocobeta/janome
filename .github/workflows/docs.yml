@@ -1,0 +1,31 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+    - 'docs/**'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+    - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+    - name: Build Sphinx documentation
+      env:
+        UV_PYTHON: '3.14'
+      run: |
+        for project in ja en api; do
+          uv run --locked --no-dev --group docs sphinx-build -b html "docs/$project" "$RUNNER_TEMP/janome-docs/$project"
+        done
