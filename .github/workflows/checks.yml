@@ -8,16 +8,45 @@ on:
     - 'docs/**'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore:
-    - 'docs/**'
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.paths.outputs.docs_only }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      if: github.event_name == 'pull_request'
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+    - name: Check for changes outside docs
+      id: paths
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+      run: |
+        docs_only=false
+        if [[ "$EVENT_NAME" == pull_request ]]; then
+          # The first parent of the checked-out PR merge commit is the base.
+          if git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs/**'; then
+            docs_only=true
+          else
+            diff_status=$?
+            if [[ "$diff_status" -ne 1 ]]; then
+              exit "$diff_status"
+            fi
+          fi
+        fi
+        echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+
   test:
 
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -46,9 +75,10 @@ jobs:
         uv sync --group dev
         uv run pytest tests/
 
-  check:
+  lint:
 
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,8 +109,30 @@ jobs:
     - name: Type check with Ty
       run: uv run ty check ./src
 
+  check:
+    needs: [changes, lint]
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    steps:
+    - name: Verify required checks
+      env:
+        CHANGES_RESULT: ${{ needs.changes.result }}
+        DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+        LINT_RESULT: ${{ needs.lint.result }}
+      run: |
+        if [[ "$CHANGES_RESULT" != success ]]; then
+          echo "::error::Could not determine which files changed"
+          exit 1
+        fi
+        if [[ "$DOCS_ONLY" == true && "$LINT_RESULT" == skipped ]]; then
+          echo "Documentation-only changes. Tests and lint were skipped."
+        elif [[ "$LINT_RESULT" != success ]]; then
+          echo "::error::Lint and coverage checks did not pass"
+          exit 1
+        fi
+
   coveralls_finish:
-    needs: check
+    needs: lint
     runs-on: ubuntu-latest
     steps:
     - name: Coveralls Finished
