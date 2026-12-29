@@ -27,7 +27,7 @@ Documentation = "https://janome.mocobeta.dev/en/"
 Source = "https://github.com/mocobeta/janome"
 
 [project.scripts]
-janome = "janome:main"
+janome = "janome.cli:main"
 
 [build-system]
 requires = ["hatchling"]
