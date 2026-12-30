@@ -1,0 +1,111 @@
+name: CLI package test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: setup-python
+        with:
+          python-version: '3.15'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build Janome
+        env:
+          UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+        run: uv build --out-dir dist
+      - name: Upload wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: janome-wheel
+          path: dist/janome-*-py3-none-any.whl
+          if-no-files-found: error
+          overwrite: true
+
+  cli-test:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: setup-python
+        with:
+          python-version: '3.15'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Download wheel
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: janome-wheel
+          path: ${{ runner.temp }}/janome-wheel
+      - name: Install and run Janome on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+          PYTHONUTF8: '1'
+        run: |
+          temp_dir=$(mktemp -d "$RUNNER_TEMP/janome-cli.XXXXXX")
+          cd "$temp_dir"
+
+          shopt -s nullglob
+          wheels=("$RUNNER_TEMP"/janome-wheel/janome-*.whl)
+          if [[ "${#wheels[@]}" -ne 1 ]]; then
+            echo "Expected exactly one Janome wheel"
+            exit 1
+          fi
+          uv venv venv
+          uv pip install --python venv/bin/python "${wheels[0]}"
+
+          venv/bin/janome --help
+          tokens=$(printf '%s\n' 'すもももももももものうち' | venv/bin/janome | cut -f1)
+          expected=$'すもも\nも\nもも\nも\nもも\nの\nうち'
+          if [[ "$tokens" != "$expected" ]]; then
+            printf 'Expected tokens:\n%s\nActual tokens:\n%s\n' "$expected" "$tokens"
+            exit 1
+          fi
+      - name: Install and run Janome on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+          PYTHONUTF8: '1'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
+          $tempDir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+          Set-Location $tempDir.FullName
+
+          $wheels = @(Get-ChildItem -Path (Join-Path $env:RUNNER_TEMP 'janome-wheel') -Filter 'janome-*.whl' -File)
+          if ($wheels.Count -ne 1) {
+            throw 'Expected exactly one Janome wheel'
+          }
+          uv venv venv
+          uv pip install --python 'venv\Scripts\python.exe' $wheels[0].FullName
+
+          & '.\venv\Scripts\janome.exe' --help
+          $output = 'すもももももももものうち' | & '.\venv\Scripts\janome.exe'
+          $tokens = ($output | ForEach-Object { ($_ -split "`t", 2)[0] }) -join "`n"
+          $expected = @('すもも', 'も', 'もも', 'も', 'もも', 'の', 'うち') -join "`n"
+          if ($tokens -cne $expected) {
+            throw "Expected tokens:`n$expected`nActual tokens:`n$tokens"
+          }
