@@ -1,3 +1,12 @@
+* 0.6.1 (2026.12.30)
+  - #188: Fix the broken janome command by correcting the console script entry point to janome.cli:main. (@selimfedakar)
+  - #185: Record the Janome 0.6.0 release and update development version. (@mocobeta)
+  - #186: Update English and Japanese documentation guides for Janome 0.6.0. (@mocobeta)
+  - #187: Add GitHub Actions CI workflow to test Sphinx documentation builds. (@mocobeta)
+  - #189: Add repository skill for preparing and publishing PyPI development releases. (@mocobeta)
+  - #190: Update development version to 0.6.1.dev1. (@mocobeta)
+  - #191: Update development version to 0.6.1.dev2. (@mocobeta)
+
 * 0.6.0 (2026.12.27)
   - #182: Remove the common_prefix_match parameter from Matcher.run and use prefix matching for all dictionary lookups. (@mocobeta)
   - #184: Remove compiled user dictionary support. (@mocobeta)
