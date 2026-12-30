@@ -1,1 +1,1 @@
-JANOME_VERSION = "0.6.1.dev1"
+JANOME_VERSION = "0.6.1.dev2"
