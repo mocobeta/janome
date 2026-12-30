@@ -354,8 +354,11 @@ class Matcher(object):
         word_len, data_len = len(word), len(data)
 
         # simple lru cache
+        # Cached entries hold the outputs of all prefixes, so they are only
+        # valid (and only stored) for common prefix matching.
+        max_cached_word_len = self.max_cached_word_len if common_prefix_match else 0
         # any prefix is in cache?
-        for j in range(min(word_len, self.max_cached_word_len), 2, -1):
+        for j in range(min(word_len, max_cached_word_len), 2, -1):
             if word[:j] in self.cache[data_num]:
                 pos, outputs, buf = self.cache[data_num][word[:j]]
                 # move this entry to top
@@ -380,7 +383,7 @@ class Matcher(object):
                 if arc[0] & FLAG_LAST_ARC or i > word_len:
                     break
                 pos += arc[5]
-                if i < self.max_cached_word_len:
+                if i < max_cached_word_len:
                     with self.lock:
                         # add to cache
                         self.cache[data_num][word[:i]] = (pos, set(outputs), buf)
