@@ -49,7 +49,7 @@ Python 3.11+ インタプリタ
 最新バージョン
 -----------------
 
-* 0.6.0
+* 0.6.1
 
 インストール
 ---------------
@@ -559,6 +559,7 @@ Copyright(C) 2015-2026, Tomoko Uchida. All rights reserved.
 History
 ----------
 
+* 2026.12.30 janome Version 0.6.1 released `[Release Note] <https://github.com/mocobeta/janome/releases/tag/0.6.1>`_
 * 2026.12.27 janome Version 0.6.0 released `[Release Note] <https://github.com/mocobeta/janome/releases/tag/0.6.0>`_
 * 2026.12.13 janome Version 0.5.3 released `[Release Note] <https://github.com/mocobeta/janome/releases/tag/0.5.3>`_
 * 2026.11.10 janome Version 0.5.2 released `[Release Note] <https://github.com/mocobeta/janome/releases/tag/0.5.2>`_
