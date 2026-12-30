@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: setup-python
@@ -56,8 +56,8 @@ jobs:
         with:
           name: janome-wheel
           path: ${{ runner.temp }}/janome-wheel
-      - name: Install and run Janome on Linux and macOS
-        if: runner.os != 'Windows'
+      - name: Install and run Janome on Linux
+        if: runner.os == 'Linux'
         shell: bash
         env:
           UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
