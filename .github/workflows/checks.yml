@@ -6,6 +6,7 @@ on:
     - 'main'
     paths-ignore:
     - 'docs/**'
+    - '**/*.md'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
@@ -17,36 +18,39 @@ jobs:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     outputs:
-      docs_only: ${{ steps.paths.outputs.docs_only }}
+      skip_checks: ${{ steps.paths.outputs.skip_checks }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       if: github.event_name == 'pull_request'
       with:
         fetch-depth: 2
         persist-credentials: false
-    - name: Check for changes outside docs
+    - name: Check whether tests and lint are needed
       id: paths
       env:
         EVENT_NAME: ${{ github.event_name }}
       run: |
-        docs_only=false
+        skip_checks=false
         if [[ "$EVENT_NAME" == pull_request ]]; then
           # The first parent of the checked-out PR merge commit is the base.
-          if git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs/**'; then
-            docs_only=true
-          else
-            diff_status=$?
-            if [[ "$diff_status" -ne 1 ]]; then
-              exit "$diff_status"
+          for excluded_path in ':(exclude)docs/**' ':(exclude,glob)**/*.md'; do
+            if git diff --quiet HEAD^1 HEAD -- . "$excluded_path"; then
+              skip_checks=true
+              break
+            else
+              diff_status=$?
+              if [[ "$diff_status" -ne 1 ]]; then
+                exit "$diff_status"
+              fi
             fi
-          fi
+          done
         fi
-        echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+        echo "skip_checks=$skip_checks" >> "$GITHUB_OUTPUT"
 
   test:
 
     needs: changes
-    if: needs.changes.outputs.docs_only == 'false'
+    if: needs.changes.outputs.skip_checks == 'false'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -78,7 +82,7 @@ jobs:
   lint:
 
     needs: changes
-    if: needs.changes.outputs.docs_only == 'false'
+    if: needs.changes.outputs.skip_checks == 'false'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,15 +121,15 @@ jobs:
     - name: Verify required checks
       env:
         CHANGES_RESULT: ${{ needs.changes.result }}
-        DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+        SKIP_CHECKS: ${{ needs.changes.outputs.skip_checks }}
         LINT_RESULT: ${{ needs.lint.result }}
       run: |
         if [[ "$CHANGES_RESULT" != success ]]; then
           echo "::error::Could not determine which files changed"
           exit 1
         fi
-        if [[ "$DOCS_ONLY" == true && "$LINT_RESULT" == skipped ]]; then
-          echo "Documentation-only changes. Tests and lint were skipped."
+        if [[ "$SKIP_CHECKS" == true && "$LINT_RESULT" == skipped ]]; then
+          echo "Only docs/ files or only Markdown files changed. Tests and lint were skipped."
         elif [[ "$LINT_RESULT" != success ]]; then
           echo "::error::Lint and coverage checks did not pass"
           exit 1

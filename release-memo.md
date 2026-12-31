@@ -64,3 +64,21 @@ flowchart TD
     class E github
     class O cloudflare
 ```
+
+## PyPI pre-release procedure
+
+Use the [`pypi-prerelease` skill](.agents/skills/pypi-prerelease/SKILL.md) to publish a development build such as `0.6.2.dev0` to production PyPI. The publishing environment uses configured PyPI Trusted Publishing or an existing `UV_PUBLISH_TOKEN`.
+
+1. Switch to the branch you want to publish. The skill uses that branch's `HEAD` as the build source and reads the exact development version (`X.Y.Z.devN`) from `JANOME_VERSION` in `src/janome/version.py` at that commit. For example:
+
+   ```text
+   Use the `pypi-prerelease` skill to publish the Janome development version in version.py from the current branch's HEAD.
+   ```
+
+   The skill stops if that version already exists on PyPI. It records the source branch and full commit ID, then runs the repository checks and builds and validates the wheel and source distribution in a detached worktree at that commit using the committed version.
+
+2. Review the exact version, source and build commit IDs, artifact filenames, and check results. Explicitly approve publication after reviewing those details.
+3. The skill checks that the version is absent from PyPI and that the matching Git tag is absent locally and on `origin`. It uploads the two validated files and checks their filenames and SHA-256 digests against PyPI. After verification, it creates an annotated tag at the build commit and pushes the tag to `origin`.
+4. Review the draft pull request targeting `main` that advances `JANOME_VERSION` to the next development number, such as `0.6.2.dev1` after publishing `0.6.2.dev0`.
+
+Development tags such as `0.6.2.dev0` leave GitHub release-note generation to the final `0.6.2` tag.
