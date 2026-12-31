@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths-ignore:
       - 'docs/**'
+      - '.agents/skills'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       - 'docs/**'
+      - '.agents/skills'
 
 permissions:
   contents: read
