@@ -6,7 +6,7 @@ on:
     - 'main'
     paths-ignore:
     - 'docs/**'
-    - '**/SKILL.md'
+    - '**/*.md'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
@@ -33,7 +33,7 @@ jobs:
         skip_checks=false
         if [[ "$EVENT_NAME" == pull_request ]]; then
           # The first parent of the checked-out PR merge commit is the base.
-          for excluded_path in ':(exclude)docs/**' ':(exclude,glob)**/SKILL.md'; do
+          for excluded_path in ':(exclude)docs/**' ':(exclude,glob)**/*.md'; do
             if git diff --quiet HEAD^1 HEAD -- . "$excluded_path"; then
               skip_checks=true
               break
@@ -129,7 +129,7 @@ jobs:
           exit 1
         fi
         if [[ "$SKIP_CHECKS" == true && "$LINT_RESULT" == skipped ]]; then
-          echo "Only documentation or SKILL.md files changed. Tests and lint were skipped."
+          echo "Only docs/ files or only Markdown files changed. Tests and lint were skipped."
         elif [[ "$LINT_RESULT" != success ]]; then
           echo "::error::Lint and coverage checks did not pass"
           exit 1
