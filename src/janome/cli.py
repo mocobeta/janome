@@ -16,6 +16,7 @@
 from janome.tokenizer import Tokenizer
 from janome.version import JANOME_VERSION
 from argparse import ArgumentParser
+import io
 import sys
 import subprocess
 
@@ -64,6 +65,9 @@ def main(argv=None):
     )
     parser.add_argument("--version", action="version", version="janome {}".format(JANOME_VERSION))
     args = parser.parse_args(argv)
+
+    if isinstance(sys.stdin, io.TextIOWrapper):
+        sys.stdin.reconfigure(encoding=args.enc)
 
     t = Tokenizer(udic=args.udic, udic_enc=args.udic_enc, udic_type=args.udic_type)
     dotfile = args.gv_out if args.graphviz else ""

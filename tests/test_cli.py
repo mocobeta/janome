@@ -47,6 +47,24 @@ class TestCli(unittest.TestCase):
         self.assertEqual("すもも\t名詞,一般,*,*,*,*,すもも,スモモ,スモモ", lines[0])
         self.assertEqual("うち\t名詞,非自立,副詞可能,*,*,*,うち,ウチ,ウチ", lines[-1])
 
+    def test_main_decodes_stdin_with_enc(self):
+        from janome.cli import main
+
+        text = "すもももももももものうち\n"
+        for enc in ("euc-jp", "cp932", "utf8"):
+            with self.subTest(enc=enc):
+                # The stream starts with another encoding, so the test fails if --enc is ignored.
+                stdin = io.TextIOWrapper(io.BytesIO(text.encode(enc)), encoding="ascii")
+                out = io.StringIO()
+                with (
+                    mock.patch("signal.signal"),
+                    mock.patch("sys.stdin", stdin),
+                    redirect_stdout(out),
+                ):
+                    main(["--enc", enc])
+                surfaces = [line.split("\t")[0] for line in out.getvalue().splitlines()]
+                self.assertEqual(["すもも", "も", "もも", "も", "もも", "の", "うち"], surfaces)
+
 
 if __name__ == "__main__":
     unittest.main()
